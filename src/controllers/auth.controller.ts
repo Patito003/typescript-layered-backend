@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 
 import Users from "../database/usersData";
 import { User } from "../interfaces/user.interface";
-import { errorMessage } from "../helpers/responseHelper";
+import { errorMessage } from "../helpers/response.helper";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 

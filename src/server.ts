@@ -1,8 +1,8 @@
 import "dotenv/config";
 import express from "express";
 
-import clientRoutes from "./routes/clientRoutes";
-import authRoutes from "./routes/authRoutes";
+import { clientRoutes } from "./routes/client.routes";
+import authRoutes from "./routes/auth.routes";
 import logger from "./middlewares/logger";
 import { authenticateToken } from "./middlewares/authValidator";
 

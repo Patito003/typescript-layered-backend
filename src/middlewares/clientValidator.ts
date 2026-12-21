@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { errorMessage } from "../helpers/responseHelper";
+import { errorMessage } from "../helpers/response.helper";
 
 const validateClient = (
   req: Request,

@@ -1,10 +1,34 @@
-import { Response } from "express";
+import { Response, NextFunction } from "express";
+
+import { AuthRequest } from "../interfaces/auth.interface";
+import { errorMessage } from "../helpers/response.helper";
+import { ClientService } from "../services/client.service";
+import { CreateClientDto } from "../dtos/client.dto";
 
 import Clients from "../database/clientsData";
-import prisma from "../prisma";
-// Anotar no caderno a diferença entre importar prisma e importar { prima }. E se eu fizer export default {} ou export const, n funfiona mais? export errorMessage tbm sem {}
-import { AuthRequest } from "../interfaces/auth.interface";
-import { errorMessage } from "../helpers/responseHelper";
+
+export class ClientController {
+  constructor(private readonly clientService: ClientService) {}
+
+  // POST /api/client
+  create = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const payload = req.body as CreateClientDto;
+      const client = await this.clientService.create(payload);
+
+      res.status(201).json({
+        message: "Client created successfully",
+        client,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+}
 
 // GET /api/client
 const getClients = (req: AuthRequest, res: Response): void => {
@@ -28,27 +52,6 @@ const getClientById = (req: AuthRequest, res: Response): void => {
   }
 
   res.status(200).json(Clients[clientIndex]);
-};
-
-// POST /api/client
-const createClient = (req: AuthRequest, res: Response): void => {
-  const client = req.body;
-
-  const clientIndex = Clients.findIndex(
-    (clientDataBase) => clientDataBase.id === client.id,
-  );
-
-  if (clientIndex !== -1) {
-    errorMessage(res, 409, "Client already exists");
-    return;
-  }
-
-  const prismaClient = prisma.client.create({
-    data: client,
-  });
-  res
-    .status(201)
-    .json({ message: "Client created successfully", prismaClient });
 };
 
 // PUT /api/client/:id
@@ -97,4 +100,4 @@ const deleteClient = (req: AuthRequest, res: Response): void => {
     .json({ message: "Client deleted successfully", client: clientRemoved });
 };
 
-export { getClients, getClientById, createClient, updateClient, deleteClient };
+export { getClients, getClientById, updateClient, deleteClient };

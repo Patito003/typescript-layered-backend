@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
 import { AuthRequest } from "../interfaces/auth.interface";
-import { errorMessage } from "../helpers/responseHelper";
+import { errorMessage } from "../helpers/response.helper";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
