@@ -1,6 +1,8 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 
 import Clients from "../database/clientsData";
+import prisma from "../prisma";
+// Anotar no caderno a diferença entre importar prisma e importar { prima }. E se eu fizer export default {} ou export const, n funfiona mais? export errorMessage tbm sem {}
 import { AuthRequest } from "../interfaces/auth.interface";
 import { errorMessage } from "../helpers/responseHelper";
 
@@ -41,8 +43,12 @@ const createClient = (req: AuthRequest, res: Response): void => {
     return;
   }
 
-  Clients.push(client);
-  res.status(201).json({ message: "Client created successfully", client });
+  const prismaClient = prisma.client.create({
+    data: client,
+  });
+  res
+    .status(201)
+    .json({ message: "Client created successfully", prismaClient });
 };
 
 // PUT /api/client/:id
