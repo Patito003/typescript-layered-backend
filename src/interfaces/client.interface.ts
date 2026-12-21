@@ -7,7 +7,9 @@ export interface Client {
 }
 
 export interface IClientRepository {
-  create(data: CreateClientDto): Promise<ClientModel>;
+  findAll(): Promise<ClientModel[]>;
   findById(id: string): Promise<ClientModel | null>;
+  create(data: CreateClientDto): Promise<ClientModel>;
   update(id: string, data: CreateClientDto): Promise<ClientModel>;
+  delete(id: string): Promise<void>;
 }

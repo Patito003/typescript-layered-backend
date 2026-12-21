@@ -5,10 +5,10 @@ import { IClientRepository } from "../interfaces/client.interface";
 import { ClientModel } from "../models/client.model";
 
 export class ClientRepository implements IClientRepository {
-  async create(data: CreateClientDto): Promise<ClientModel> {
-    return prisma.client.create({
-      data: {
-        name: data.name,
+  async findAll(): Promise<ClientModel[]> {
+    return prisma.client.findMany({
+      orderBy: {
+        createdAt: "desc",
       },
     });
   }
@@ -16,6 +16,13 @@ export class ClientRepository implements IClientRepository {
   async findById(id: string): Promise<ClientModel | null> {
     return prisma.client.findUnique({
       where: { id },
+    });
+  }
+  async create(data: CreateClientDto): Promise<ClientModel> {
+    return prisma.client.create({
+      data: {
+        name: data.name,
+      },
     });
   }
 
@@ -26,6 +33,14 @@ export class ClientRepository implements IClientRepository {
       },
       data: {
         name: data.name,
+      },
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await prisma.client.delete({
+      where: {
+        id,
       },
     });
   }
