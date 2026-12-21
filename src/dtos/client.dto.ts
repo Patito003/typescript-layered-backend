@@ -10,10 +10,26 @@ const createClientSchema = z.object({
 
 type CreateClientDto = z.infer<typeof createClientSchema>;
 
+const clientIdSchema = z.object({
+  id: z.uuid({ error: "Invalid UUID format" }),
+});
+
+const updateClientSchema = createClientSchema;
+
+type UpdateClientDto = z.infer<typeof updateClientSchema>;
+
 interface ClientResponseDto {
   id: string;
   name: string;
-  createdAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-export { createClientSchema, CreateClientDto, ClientResponseDto };
+export {
+  ClientResponseDto,
+  createClientSchema,
+  CreateClientDto,
+  clientIdSchema,
+  updateClientSchema,
+  UpdateClientDto,
+};

@@ -8,4 +8,6 @@ export interface Client {
 
 export interface IClientRepository {
   create(data: CreateClientDto): Promise<ClientModel>;
+  findById(id: string): Promise<ClientModel | null>;
+  update(id: string, data: CreateClientDto): Promise<ClientModel>;
 }

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodType } from "zod";
 
-export function validateBody(schema: ZodType) {
+const validateBody = (schema: ZodType) => {
   return (req: Request, _res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
 
@@ -13,3 +13,18 @@ export function validateBody(schema: ZodType) {
     return next();
   };
 }
+
+const validateParams = (schema: ZodType) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.params);
+
+    if (!result.success) {
+      return next(result.error);
+    }
+
+    req.body = result.data;
+    return next();
+  };
+}
+
+export { validateBody, validateParams };

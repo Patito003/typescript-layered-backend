@@ -1,4 +1,4 @@
-import { CreateClientDto, ClientResponseDto } from "../dtos/client.dto";
+import { ClientResponseDto, CreateClientDto, UpdateClientDto } from "../dtos/client.dto";
 import { IClientRepository } from "../interfaces/client.interface";
 
 export class ClientService {
@@ -15,6 +15,26 @@ export class ClientService {
       id: client.id,
       name: client.name,
       createdAt: client.createdAt,
+    };
+  }
+
+  async update(id: string, data: UpdateClientDto): Promise<ClientResponseDto> {
+    const client = await this.clientRepository.findById(id);
+
+    if (!client) {
+      throw new Error("Client not found");
+    }
+
+    const normalizedName = data.name.replace(/\s+/g, " ").trim();
+
+    const updatedClient = await this.clientRepository.update(id, {
+      name: normalizedName,
+    });
+
+    return {
+      id: updatedClient.id,
+      name: updatedClient.name,
+      updatedAt: updatedClient.updatedAt,
     };
   }
 }

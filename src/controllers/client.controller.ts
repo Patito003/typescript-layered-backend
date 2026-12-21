@@ -3,7 +3,7 @@ import { Response, NextFunction } from "express";
 import { AuthRequest } from "../interfaces/auth.interface";
 import { errorMessage } from "../helpers/response.helper";
 import { ClientService } from "../services/client.service";
-import { CreateClientDto } from "../dtos/client.dto";
+import { CreateClientDto, UpdateClientDto } from "../dtos/client.dto";
 
 import Clients from "../database/clientsData";
 
@@ -22,6 +22,25 @@ export class ClientController {
 
       res.status(201).json({
         message: "Client created successfully",
+        client,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  update = async (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const id = req.params?.id as string;
+      const payload = req.body as UpdateClientDto;
+      const client = await this.clientService.update(id, payload);
+
+      res.status(201).json({
+        message: "Client updated successfully",
         client,
       });
     } catch (error) {
