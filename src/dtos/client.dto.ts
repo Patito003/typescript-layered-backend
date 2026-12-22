@@ -1,35 +1,33 @@
 import { z } from "zod";
+import { sanitizeText } from "../helpers/sanitize.helper";
 
-const createClientSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, { message: "Name is required" })
-    .max(100, { message: "Name must be at most 100 characters" }),
-});
+export const createClientSchema = z
+  .object({
+    name: z
+      .string()
+      .transform(sanitizeText)
+      .pipe(
+        z
+          .string()
+          .min(1, { message: "Name is required" })
+          .max(100, { message: "Name must be at most 100 characters" }),
+      ),
+  })
+  .strict();
 
-type CreateClientDto = z.infer<typeof createClientSchema>;
+export type CreateClientDto = z.infer<typeof createClientSchema>;
 
-const clientIdSchema = z.object({
+export const clientIdSchema = z.object({
   id: z.uuid({ error: "Invalid UUID format" }),
 });
 
-const updateClientSchema = createClientSchema;
+export const updateClientSchema = createClientSchema;
 
-type UpdateClientDto = z.infer<typeof updateClientSchema>;
+export type UpdateClientDto = z.infer<typeof updateClientSchema>;
 
-interface ClientResponseDto {
+export interface ClientResponseDto {
   id: string;
   name: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
-
-export {
-  ClientResponseDto,
-  createClientSchema,
-  CreateClientDto,
-  clientIdSchema,
-  updateClientSchema,
-  UpdateClientDto,
-};
