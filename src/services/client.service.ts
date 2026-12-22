@@ -4,6 +4,7 @@ import {
   UpdateClientDto,
 } from "../dtos/client.dto";
 import { IClientRepository } from "../interfaces/client.interface";
+import { AppError } from "../errors/app.error";
 
 export class ClientService {
   constructor(private readonly clientRepository: IClientRepository) {}
@@ -12,10 +13,10 @@ export class ClientService {
     return this.clientRepository.findAll();
   }
 
-  async listById(id: string): Promise<ClientResponseDto | null> {
+  async listById(id: string): Promise<ClientResponseDto> {
     const client = await this.clientRepository.findById(id);
     if (!client) {
-      return null;
+      throw new AppError("Client not found", 404);
     }
 
     return {
@@ -42,7 +43,7 @@ export class ClientService {
     const client = await this.clientRepository.findById(id);
 
     if (!client) {
-      throw new Error("Client not found");
+      throw new AppError("Client not found", 404);
     }
 
     const normalizedName = data.name.replace(/\s+/g, " ").trim();
@@ -61,7 +62,7 @@ export class ClientService {
   async delete(id: string) {
     const client = await this.clientRepository.findById(id);
     if (!client) {
-      throw new Error("Client not found");
+      throw new AppError("Client not found", 404);
     }
 
     await this.clientRepository.delete(id);

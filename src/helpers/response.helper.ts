@@ -1,19 +1,18 @@
 import { Response } from "express";
 
-const errorMessage = (
+import { SuccessResponse } from "../interfaces/response.interface";
+
+export function sendSuccess<T>(
   res: Response,
   statusCode: number,
-  message: string,
-): Response => {
-  if (!res || !statusCode || !message) {
-    throw new Error("Missing parameters for errorMessage function");
-  }
+  data: T,
+  message?: string,
+): void {
+  const responseBody: SuccessResponse<T> = {
+    status: "success",
+    ...(message && { message }),
+    data,
+  };
 
-  if (typeof statusCode !== "number" || typeof message !== "string") {
-    throw new Error("Invalid parameters for errorMessage function");
-  }
-
-  return res.status(statusCode).json({ error: message });
-};
-
-export { errorMessage };
+  res.status(statusCode).json(responseBody);
+}

@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
 import { AuthRequest } from "../interfaces/auth.interface";
-import { errorMessage } from "../helpers/response.helper";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -19,60 +18,49 @@ const authenticateToken = (
   const token = authHeader && authHeader.split(" ")[1];
 
   if (!token) {
-    return errorMessage(res, 401, "Token not provided");
+    return null;
   }
 
   try {
     const userDecoded = jwt.verify(token, JWT_SECRET);
 
     if (typeof userDecoded === "string") {
-      return errorMessage(res, 401, "Invalid token format");
+      return null;
     }
 
     req.user = userDecoded;
     next();
   } catch (error) {
-    return errorMessage(res, 403, "Invalid or expired token");
+    return null;
   }
 };
 
-const validateUser = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void => {
+const validateUser = (req: Request, res: Response, next: NextFunction): any => {
   const user = req.body;
 
   if (!user) {
-    errorMessage(res, 400, "You need send something");
-    return;
+    return null;
   }
 
   if (!user?.id) {
-    errorMessage(res, 400, "User ID is required");
-    return;
+    return null;
   }
   if (typeof user.id !== "string") {
-    errorMessage(res, 400, "User ID must be a string");
-    return;
+    return null;
   }
 
   if (!user?.email) {
-    errorMessage(res, 400, "User email is required");
-    return;
+    return null;
   }
   if (typeof user.email !== "string") {
-    errorMessage(res, 400, "User email must be a string");
-    return;
+    return null;
   }
 
   if (!user?.password) {
-    errorMessage(res, 400, "User password is required");
-    return;
+    return null;
   }
   if (typeof user.password !== "string") {
-    errorMessage(res, 400, "User password must be a string");
-    return;
+    return null;
   }
 
   next();

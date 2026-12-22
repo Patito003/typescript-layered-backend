@@ -1,7 +1,7 @@
 import { Response, NextFunction } from "express";
 
 import { AuthRequest } from "../interfaces/auth.interface";
-import { errorMessage } from "../helpers/response.helper";
+import { sendSuccess } from "../helpers/response.helper";
 import { ClientService } from "../services/client.service";
 import { CreateClientDto, UpdateClientDto } from "../dtos/client.dto";
 
@@ -11,8 +11,8 @@ export class ClientController {
   // GET /api/client
   getAll = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const cliens = await this.clientService.listAll();
-      res.status(200).json(cliens);
+      const clients = await this.clientService.listAll();
+      sendSuccess(res, 200, clients);
     } catch (error) {
       next(error);
     }
@@ -23,12 +23,8 @@ export class ClientController {
     try {
       const id = req.params?.id as string;
       const client = await this.clientService.listById(id);
-      if (!client) {
-        errorMessage(res, 404, "Client not found");
-        return;
-      }
 
-      res.status(200).json(client);
+      sendSuccess(res, 200, client);
     } catch (error) {
       next(error);
     }
@@ -44,10 +40,7 @@ export class ClientController {
       const payload = req.body as CreateClientDto;
       const client = await this.clientService.create(payload);
 
-      res.status(201).json({
-        message: "Client created successfully",
-        client,
-      });
+      sendSuccess(res, 201, client, "Client created successfully");
     } catch (error) {
       next(error);
     }
@@ -64,10 +57,7 @@ export class ClientController {
       const payload = req.body as UpdateClientDto;
       const client = await this.clientService.update(id, payload);
 
-      res.status(201).json({
-        message: "Client updated successfully",
-        client,
-      });
+      sendSuccess(res, 200, client, "Client updated successfully");
     } catch (error) {
       next(error);
     }
@@ -83,7 +73,7 @@ export class ClientController {
       const id = req.params?.id as string;
       await this.clientService.delete(id);
 
-      res.status(200).json({ message: "Client deleted successfully" });
+      sendSuccess(res, 204, null, "Client deleted successfully");
     } catch (error) {
       next(error);
     }
