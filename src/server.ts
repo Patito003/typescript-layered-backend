@@ -1,28 +1,26 @@
-import "dotenv/config";
 import express from "express";
 
-import logger from "./middlewares/logger";
-import { errorHandler } from "./middlewares/error-handler.middleware";
-import { authenticateToken } from "./middlewares/authValidator";
-import { clientRoutes } from "./routes/client.routes";
-import authRoutes from "./routes/auth.routes";
+import { env } from "./config/env";
+import { logger } from "./config/logger";
 
-const PORT: number = 3000;
+import { httpLogger } from "./middlewares/logger.middleware";
+import { errorHandler } from "./middlewares/error-handler.middleware";
+
+import { routes } from "./routes";
+
 const app = express();
+
+app.use(httpLogger);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(logger);
 
-// Public routes (no authentication required)
-app.use("/api", authRoutes);
-
-// Protected routes (authentication required)
-app.use(authenticateToken);
-app.use("/api", clientRoutes);
+app.use("/api", routes);
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+app.listen(env.PORT, () => {
+  logger.info(
+    `Server is running on http://localhost:${env.PORT} (${env.NODE_ENV})`,
+  );
 });

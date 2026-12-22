@@ -1,16 +1,26 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 
+import { logger } from "../config/logger";
 import { AppError } from "../errors/app.error";
 import { ErrorResponse } from "../interfaces/response.interface";
 
 export function errorHandler(
   error: unknown,
-  _req: Request,
+  req: Request,
   res: Response<ErrorResponse>,
   _next: NextFunction,
 ): void {
   if (error instanceof AppError) {
+    logger.warn(
+      {
+        statusCode: error.statusCode,
+        method: req.method,
+        url: req.originalUrl,
+      },
+      error.message,
+    );
+
     res.status(error.statusCode).json({
       status: "error",
       message: error.message,
@@ -30,7 +40,10 @@ export function errorHandler(
     return;
   }
 
-  console.error("Unexpected error:", error);
+  logger.error(
+    { err: error, method: req.method, url: req.originalUrl },
+    "Unexpected internal error",
+  );
 
   res.status(500).json({
     status: "error",
