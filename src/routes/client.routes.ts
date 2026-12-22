@@ -1,6 +1,6 @@
 import Router from "express";
 
-import { validateParams, validateBody } from "../middlewares/body-validator";
+import { validateParams, validateBody } from "../middlewares/request-validator.middleware";
 import {
   clientIdSchema,
   createClientSchema,
