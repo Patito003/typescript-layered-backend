@@ -1,6 +1,9 @@
-import Router from "express";
+import { Router } from "express";
 
-import { validateParams, validateBody } from "../middlewares/request-validator.middleware";
+import {
+  validateParams,
+  validateBody,
+} from "../middlewares/request-validator.middleware";
 import {
   clientIdSchema,
   createClientSchema,
@@ -8,30 +11,32 @@ import {
 } from "../dtos/client.dto";
 import { makeClientController } from "../factories/client.factory";
 
-const clientRoutes = Router();
+export const clientRoutes = Router();
 const clientController = makeClientController();
 
-clientRoutes.get("/client", clientController.getAll);
+clientRoutes.get("/", clientController.getAll);
 
-clientRoutes.get("/client/:id", clientController.getById);
+clientRoutes.get(
+  "/:id",
+  validateParams(clientIdSchema),
+  clientController.getById,
+);
 
 clientRoutes.post(
-  "/client",
+  "/",
   validateBody(createClientSchema),
   clientController.create,
 );
 
 clientRoutes.put(
-  "/client/:id",
+  "/:id",
   validateParams(clientIdSchema),
   validateBody(updateClientSchema),
   clientController.update,
 );
 
 clientRoutes.delete(
-  "/client/:id",
+  "/:id",
   validateParams(clientIdSchema),
   clientController.delete,
 );
-
-export { clientRoutes };

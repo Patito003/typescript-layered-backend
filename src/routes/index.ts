@@ -9,7 +9,7 @@ import { clientRoutes } from "./client.routes";
 export const routes = Router();
 
 // Public routes (no authentication required)
-routes.use("/api", authRateLimiter, authRoutes);
+routes.use("/auth", authRateLimiter, authRoutes);
 
 // Protected routes (authentication required)
 routes.use("/clients", authenticateToken, clientRoutes);
