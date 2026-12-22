@@ -1,4 +1,3 @@
-// src/interfaces/response.interface.ts
 export interface SuccessResponse<T> {
   status: "success";
   message?: string;

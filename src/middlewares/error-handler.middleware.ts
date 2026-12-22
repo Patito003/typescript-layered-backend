@@ -5,14 +5,48 @@ import { logger } from "../config/logger";
 import { AppError } from "../errors/app.error";
 import { ErrorResponse } from "../interfaces/response.interface";
 
+interface BodyParserError extends Error {
+  status?: number;
+  type?: string;
+}
+
 export function errorHandler(
   error: unknown,
   req: Request,
   res: Response<ErrorResponse>,
   _next: NextFunction,
 ): void {
+  const log = req.log ?? logger;
+
+  if (error instanceof Error) {
+    const parserError = error as BodyParserError;
+
+    if (parserError.type === "entity.parse.failed") {
+      log.warn(
+        { reason: parserError.message },
+        "Invalid JSON syntax in request body",
+      );
+
+      res.status(400).json({
+        status: "error",
+        message: "Invalid JSON syntax in request body",
+      });
+      return;
+    }
+
+    if (parserError.type === "entity.too.large") {
+      log.warn({ reason: parserError.message }, "Request payload too large");
+
+      res.status(413).json({
+        status: "error",
+        message: "Request payload exceeds the allowed limit",
+      });
+      return;
+    }
+  }
+
   if (error instanceof AppError) {
-    logger.warn(
+    log.warn(
       {
         statusCode: error.statusCode,
         method: req.method,
@@ -40,7 +74,7 @@ export function errorHandler(
     return;
   }
 
-  logger.error(
+  log.error(
     { err: error, method: req.method, url: req.originalUrl },
     "Unexpected internal error",
   );
