@@ -5,13 +5,13 @@ import { SuccessResponse } from "../interfaces/response.interface";
 export function sendSuccess<T>(
   res: Response,
   statusCode: number,
-  data: T,
+  data?: T | null,
   message?: string,
 ): void {
   const responseBody: SuccessResponse<T> = {
     status: "success",
     ...(message && { message }),
-    data,
+    ...(data !== null && data !== undefined && { data }),
   };
 
   res.status(statusCode).json(responseBody);

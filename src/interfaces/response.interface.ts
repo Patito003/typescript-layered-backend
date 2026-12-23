@@ -1,7 +1,7 @@
 export interface SuccessResponse<T> {
   status: "success";
   message?: string;
-  data: T;
+  data?: T;
 }
 
 export interface ErrorResponse {

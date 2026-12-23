@@ -4,5 +4,7 @@ export function sanitizeText(value: string): string {
   return sanitizeHtml(value, {
     allowedTags: [],
     allowedAttributes: {},
-  }).trim();
+  })
+    .replace(/\s+/g, " ")
+    .trim();
 }

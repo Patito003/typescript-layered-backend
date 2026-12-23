@@ -1,11 +1,18 @@
-import Router from "express";
+import { Router } from "express";
 
-import { login, register } from "../controllers/auth.controller";
-import { validateUser } from "../middlewares/authValidator";
+import { validateBody } from "../middlewares/request-validator.middleware";
+import { registerSchema, loginSchema } from "../dtos/auth.dto";
+import { makeAuthController } from "../factories/auth.factory";
 
-const router = Router();
+export const authRoutes = Router();
+const authController = makeAuthController();
 
-router.post("/register", validateUser, register);
-router.post("/login", login);
+// POST /api/auth/register
+authRoutes.post(
+  "/register",
+  validateBody(registerSchema),
+  authController.register,
+);
 
-export default router;
+// POST /api/auth/login
+authRoutes.post("/login", validateBody(loginSchema), authController.login);

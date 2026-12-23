@@ -1,4 +1,5 @@
 import { prisma } from "../prisma";
+
 import { CreateClientDto, UpdateClientDto } from "../dtos/client.dto";
 import { IClientRepository } from "../interfaces/client.interface";
 import { ClientModel, ClientWithContactsModel } from "../models/client.model";

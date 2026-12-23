@@ -6,6 +6,7 @@ import {
 import { IContactRepository } from "../interfaces/contact.interface";
 import { IClientRepository } from "../interfaces/client.interface";
 import { AppError } from "../errors/app.error";
+import { sanitizeText } from "../helpers/sanitize.helper";
 
 export class ContactService {
   constructor(
@@ -51,10 +52,10 @@ export class ContactService {
       }
     }
 
-    const normalizedName = data.name.replace(/\s+/g, " ").trim();
+    const sanitizedName = sanitizeText(data.name);
 
     const contact = await this.contactRepository.create({
-      name: normalizedName,
+      name: sanitizedName,
       email: data.email,
       clientId: data.clientId ?? null,
     });
@@ -95,7 +96,7 @@ export class ContactService {
 
     const payload: UpdateContactDto = {
       ...(data.name !== undefined && {
-        name: data.name.replace(/\s+/g, " ").trim(),
+        name: sanitizeText(data.name),
       }),
       ...(data.email !== undefined && { email: data.email }),
       ...(data.clientId !== undefined && { clientId: data.clientId }),
