@@ -1,11 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
 
 import { sendSuccess } from "../helpers/response.helper";
 import { AuthService } from "../services/auth.service";
-import { RegisterDto } from "../dtos/auth.dto";
-
-const Users: any[] = [];
+import { RegisterDto, LoginDto } from "../dtos/auth.dto";
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -26,20 +23,19 @@ export class AuthController {
     }
   };
 
-  // POST /api/login
-  login = async (req: Request, res: Response): Promise<Response> => {
-    const JWT_SECRET = process.env.JWT_SECRET;
+  // POST /api/auth/login
+  login = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const payload = req.body as LoginDto;
+      const result = await this.authService.login(payload);
 
-    if (!JWT_SECRET) {
-      throw new Error("JWT_SECRET is not defined in the environment variables");
+      sendSuccess(res, 200, result, "Login successful");
+    } catch (error) {
+      next(error);
     }
-    const { email } = req.body;
-
-    const user = Users.find((u: any) => u.email === email);
-
-    const userPayload = { id: user?.id, name: user?.name };
-    const token = jwt.sign(userPayload, JWT_SECRET, { expiresIn: "7d" }); // 30 (seconds) - m (minutes) - h (hours) - d (days) - y (years)
-
-    return res.status(200).json({ message: "Login successful", token });
   };
 }

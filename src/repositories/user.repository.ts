@@ -10,6 +10,7 @@ export class UserRepository implements IUserRepository {
       where: { email },
     });
   }
+
   async create(data: RegisterDto): Promise<UserModel> {
     return prisma.user.create({
       data: {

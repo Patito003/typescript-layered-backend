@@ -5,7 +5,6 @@ import {
 } from "../dtos/client.dto";
 import { IClientRepository } from "../interfaces/client.interface";
 import { AppError } from "../errors/app.error";
-import { sanitizeText } from "../helpers/sanitize.helper";
 
 export class ClientService {
   constructor(private readonly clientRepository: IClientRepository) {}
@@ -27,10 +26,8 @@ export class ClientService {
   }
 
   async create(data: CreateClientDto): Promise<ClientResponseDto> {
-    const sanitizedName = sanitizeText(data.name);
-
     const client = await this.clientRepository.create({
-      name: sanitizedName,
+      name: data.name,
     });
 
     return {
@@ -49,7 +46,7 @@ export class ClientService {
 
     const payload: UpdateClientDto = {
       ...(data.name !== undefined && {
-        name: sanitizeText(data.name),
+        name: data.name,
       }),
     };
 

@@ -2,7 +2,6 @@
 import { z } from "zod";
 
 import { sanitizeText } from "../helpers/sanitize.helper";
-// import type { UserPublic } from "../models/user.model";
 
 export const registerSchema = z
   .object({
@@ -45,7 +44,6 @@ export const loginSchema = z
 
 export type LoginDto = z.infer<typeof loginSchema>;
 
-// export interface AuthResponseDto {
-//   user: UserPublic; // Pick<UserModel, "id" | "name" | "email"> — nunca expõe password
-//   token: string;
-// }
+export interface LoginResponseDto {
+  token: string;
+}
