@@ -1,8 +1,9 @@
 import { Request } from "express";
-import jwt from "jsonwebtoken";
 
-interface AuthRequest extends Request {
-  user?: jwt.JwtPayload;
+export interface AuthUser {
+  id: string;
 }
 
-export { AuthRequest };
+export interface AuthRequest extends Request {
+  user?: AuthUser;
+}

@@ -10,9 +10,8 @@ const envSchema = z.object({
     .enum(["fatal", "error", "warn", "info", "debug", "trace"])
     .default("info"),
   CORS_ORIGIN: z.string().default("*"),
-  // Descomentar quando refatorar fluxo de auth
-  // DATABASE_URL: z.string().min(1),
-  // JWT_SECRET: z.string().min(1),
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(1),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

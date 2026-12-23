@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { authenticateToken } from "../middlewares/authValidator";
+import { authenticate } from "../middlewares/auth.middleware";
 import { authRateLimiter } from "../middlewares/rate-limit.middleware";
 
 import { healthRoutes } from "./health.routes";
@@ -15,5 +15,6 @@ routes.use("/health", healthRoutes);
 routes.use("/auth", authRateLimiter, authRoutes);
 
 // Protected routes (authentication required)
-routes.use("/clients", authenticateToken, clientRoutes);
-routes.use("/contacts", authenticateToken, contactRoutes);
+routes.use(authenticate);
+routes.use("/clients", clientRoutes);
+routes.use("/contacts", contactRoutes);
