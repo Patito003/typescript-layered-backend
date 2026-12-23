@@ -1,41 +1,44 @@
-import express from "express";
-import helmet from "helmet";
-import cors from "cors";
-
+import { app } from "./app";
 import { env } from "./config/env";
 import { logger } from "./config/logger";
+import { prisma } from "./prisma";
 
-import { globalRateLimiter } from "./middlewares/rate-limit.middleware";
-import { httpLogger } from "./middlewares/logger.middleware";
-import { errorHandler } from "./middlewares/error-handler.middleware";
-
-import { routes } from "./routes";
-
-const app = express();
-
-// HTTP security
-app.disable("x-powered-by");
-app.use(helmet());
-app.use(
-  cors({
-    origin: env.NODE_ENV === "production" ? env.CORS_ORIGIN : "*",
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-  }),
-);
-
-// Observability e Rate Limit global
-app.use(httpLogger);
-app.use(globalRateLimiter);
-
-app.use(express.json({ limit: "10kb" }));
-app.use(express.urlencoded({ extended: true, limit: "10kb" }));
-
-app.use("/api", routes);
-
-app.use(errorHandler);
-
-app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, () => {
   logger.info(
     `Server is running on http://localhost:${env.PORT} (${env.NODE_ENV})`,
   );
 });
+
+let isShuttingDown = false;
+
+const gracefulShutdown = async (signal: NodeJS.Signals): Promise<void> => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  logger.info(`Received ${signal}. Starting graceful shutdown...`);
+
+  const forceExitTimeout = setTimeout(() => {
+    logger.error("Graceful shutdown timed out. Forcing exit.");
+    process.exit(1);
+  }, 10_000);
+  forceExitTimeout.unref();
+
+  server.close(async (err) => {
+    if (err) {
+      logger.error({ err }, "Error closing HTTP server");
+      process.exit(1);
+    }
+
+    try {
+      await prisma.$disconnect();
+      logger.info("Database connection closed. Shutdown complete.");
+      process.exit(0);
+    } catch (disconnectError) {
+      logger.error({ err: disconnectError }, "Error disconnecting database");
+      process.exit(1);
+    }
+  });
+};
+
+process.on("SIGTERM", () => void gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => void gracefulShutdown("SIGINT"));
