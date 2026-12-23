@@ -1,8 +1,7 @@
 import { prisma } from "../prisma";
-
 import { CreateClientDto, UpdateClientDto } from "../dtos/client.dto";
 import { IClientRepository } from "../interfaces/client.interface";
-import { ClientModel } from "../models/client.model";
+import { ClientModel, ClientWithContactsModel } from "../models/client.model";
 
 export class ClientRepository implements IClientRepository {
   async findAll(): Promise<ClientModel[]> {
@@ -13,11 +12,21 @@ export class ClientRepository implements IClientRepository {
     });
   }
 
-  async findById(id: string): Promise<ClientModel | null> {
+  async findById(id: string): Promise<ClientWithContactsModel | null> {
     return prisma.client.findUnique({
       where: { id },
+      include: {
+        contacts: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
     });
   }
+
   async create(data: CreateClientDto): Promise<ClientModel> {
     return prisma.client.create({
       data: {
@@ -28,20 +37,16 @@ export class ClientRepository implements IClientRepository {
 
   async update(id: string, data: UpdateClientDto): Promise<ClientModel> {
     return prisma.client.update({
-      where: {
-        id,
-      },
+      where: { id },
       data: {
-        name: data.name,
+        ...(data.name !== undefined && { name: data.name }),
       },
     });
   }
 
   async delete(id: string): Promise<void> {
     await prisma.client.delete({
-      where: {
-        id,
-      },
+      where: { id },
     });
   }
 }

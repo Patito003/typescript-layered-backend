@@ -14,20 +14,24 @@ import { makeClientController } from "../factories/client.factory";
 export const clientRoutes = Router();
 const clientController = makeClientController();
 
+// GET /api/clients
 clientRoutes.get("/", clientController.getAll);
 
+// GET /api/clients/id
 clientRoutes.get(
   "/:id",
   validateParams(clientIdSchema),
   clientController.getById,
 );
 
+// POST /api/clients
 clientRoutes.post(
   "/",
   validateBody(createClientSchema),
   clientController.create,
 );
 
+// PUT /api/clients/id
 clientRoutes.put(
   "/:id",
   validateParams(clientIdSchema),
@@ -35,6 +39,7 @@ clientRoutes.put(
   clientController.update,
 );
 
+// DELETE /api/clients/id
 clientRoutes.delete(
   "/:id",
   validateParams(clientIdSchema),

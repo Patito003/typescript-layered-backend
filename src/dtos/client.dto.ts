@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { sanitizeText } from "../helpers/sanitize.helper";
 
 export const createClientSchema = z
@@ -21,7 +22,11 @@ export const clientIdSchema = z.object({
   id: z.uuid({ error: "Invalid UUID format" }),
 });
 
-export const updateClientSchema = createClientSchema;
+export const updateClientSchema = createClientSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update",
+  });
 
 export type UpdateClientDto = z.infer<typeof updateClientSchema>;
 

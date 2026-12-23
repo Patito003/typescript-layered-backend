@@ -46,11 +46,13 @@ export class ClientService {
       throw new AppError("Client not found", 404);
     }
 
-    const normalizedName = data.name.replace(/\s+/g, " ").trim();
+    const payload: UpdateClientDto = {
+      ...(data.name !== undefined && {
+        name: data.name.replace(/\s+/g, " ").trim(),
+      }),
+    };
 
-    const updatedClient = await this.clientRepository.update(id, {
-      name: normalizedName,
-    });
+    const updatedClient = await this.clientRepository.update(id, payload);
 
     return {
       id: updatedClient.id,
