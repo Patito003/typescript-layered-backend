@@ -3,14 +3,31 @@ import {
   CreateClientDto,
   UpdateClientDto,
 } from "../dtos/client.dto";
+import {
+  PaginationQueryDto,
+  PaginatedResponseDto,
+} from "../dtos/pagination.dto";
 import { IClientRepository } from "../interfaces/client.interface";
+import { buildPaginationMeta } from "../helpers/pagination.helper";
 import { AppError } from "../errors/app.error";
 
 export class ClientService {
   constructor(private readonly clientRepository: IClientRepository) {}
 
-  async listAll(): Promise<ClientResponseDto[]> {
-    return this.clientRepository.findAll();
+  async listAll(
+    query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<ClientResponseDto>> {
+    const { page, limit } = query;
+    const { items, total } = await this.clientRepository.findAll(page, limit);
+
+    return {
+      items: items.map((client) => ({
+        id: client.id,
+        name: client.name,
+        contacts: client.contacts,
+      })),
+      meta: buildPaginationMeta(total, page, limit),
+    };
   }
 
   async listById(id: string): Promise<ClientResponseDto> {

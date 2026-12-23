@@ -4,6 +4,7 @@ import { AuthRequest } from "../interfaces/auth.interface";
 import { sendSuccess } from "../helpers/response.helper";
 import { ClientService } from "../services/client.service";
 import { CreateClientDto, UpdateClientDto } from "../dtos/client.dto";
+import { PaginationQueryDto } from "../dtos/pagination.dto";
 
 export class ClientController {
   constructor(private readonly clientService: ClientService) {}
@@ -11,7 +12,8 @@ export class ClientController {
   // GET /api/client
   getAll = async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
-      const clients = await this.clientService.listAll();
+      const query = res.locals.query as PaginationQueryDto;
+      const clients = await this.clientService.listAll(query);
       sendSuccess(res, 200, clients);
     } catch (error) {
       next(error);
