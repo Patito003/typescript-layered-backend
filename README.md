@@ -1,6 +1,8 @@
-# Layered REST API — Clients & Contacts
+# TypeScript Layered Backend
 
-API RESTful para gerenciamento de clientes, contatos e autenticação de usuários, construída em **Node.js**, **TypeScript**, **Express 5** e **PostgreSQL**. O projeto segue uma **arquitetura em camadas** com inversão de dependência, foco em segurança contra injeção de código, observabilidade, resiliência em produção e cobertura de testes unitários.
+> 🇧🇷 [Leia esta documentação em Português](./README.pt-BR.md)
+
+RESTful API for managing clients, contacts, and user authentication, built with **Node.js**, **TypeScript**, **Express 5**, and **PostgreSQL**. Designed with a **layered architecture** and dependency inversion, focusing on code injection protection, access control, observability, production resilience, and unit test coverage.
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
@@ -12,107 +14,107 @@ API RESTful para gerenciamento de clientes, contatos e autenticação de usuári
 
 ---
 
-## Segurança e Proteção
+## Security & Protection
 
-A API foi projetada com múltiplas camadas de defesa para reduzir a superfície de ataque:
+The API implements multiple layers of defense to minimize the attack surface:
 
-* **Proteção contra Injeção de Código (SQL Injection e XSS):**
-  * **SQL Injection:** todas as operações de banco utilizam queries parametrizadas nativas do **Prisma ORM**, impedindo concatenação direta de entrada de usuário em instruções SQL.
-  * **XSS e payloads maliciosos:** todas as entradas (`body` e `query`) passam por middlewares de validação e sanitização via **Zod** antes de chegarem aos controllers, rejeitando tipos inesperados, campos inválidos e conteúdo malformado.
-* **Controle de Acesso — Rotas Públicas vs. Privadas:**
-  * Apenas os endpoints de autenticação (`/api/auth/*`) e monitoramento (`/api/health`) são públicos.
-  * Todas as rotas de negócio (`/api/clients` e `/api/contacts`) são protegidas pelo middleware `authenticate`, que valida o formato estrito `Bearer <token>`, verifica assinatura/expiração do JWT e anexa um payload limpo (`{ id }`) em `req.user`.
-* **Autenticação e Proteção de Credenciais:**
-  * Senhas armazenadas exclusivamente com hash **bcrypt** (10 salt rounds).
-  * Resposta genérica (`401 Invalid credentials`) tanto para e-mail inexistente quanto para senha incorreta, evitando enumeração de usuários.
-  * O login retorna apenas `{ token }`, sem expor dados sensíveis do usuário.
-* **Hardening HTTP e Proteção contra Abuso:**
-  * Cabeçalhos de segurança configurados com **Helmet** e remoção do header `X-Powered-By`.
-  * **CORS** restrito por origem configurável em produção (`CORS_ORIGIN`).
-  * **Rate Limiting global** (`express-rate-limit`) contra força bruta e DoS, com exceção configurada (`skip`) para o endpoint `/api/health`.
-  * Limite rígido de **10kb** para payloads JSON e URL-encoded.
-* **Validação de Ambiente (Fail-Fast):**
-  * Na inicialização (`src/config/env.ts`), o Zod valida todas as variáveis obrigatórias (`DATABASE_URL`, `JWT_SECRET`, `PORT`, `NODE_ENV`, `LOG_LEVEL`, `CORS_ORIGIN`), encerrando o processo imediatamente caso algo esteja ausente ou inválido.
+* **Code Injection Protection (SQL Injection & XSS):**
+  * **SQL Injection:** All database queries use **Prisma ORM** parameterized queries, preventing raw string concatenation of user input into SQL statements.
+  * **XSS & Malicious Payloads:** All incoming request bodies and query parameters pass through **Zod** validation and sanitization middlewares before reaching controllers, rejecting unexpected types, invalid fields, and malformed inputs.
+* **Access Control — Public vs. Private Routes:**
+  * Only authentication (`/api/auth/*`) and health monitoring (`/api/health`) endpoints are publicly accessible.
+  * All resource endpoints (`/api/clients` and `/api/contacts`) are protected by the `authenticate` middleware, which enforces strict `Bearer <token>` formatting, verifies JWT signature and expiration, and attaches a clean `{ id }` payload to `req.user`.
+* **Authentication & Credential Safety:**
+  * Passwords are hashed using **bcrypt** (10 salt rounds) before persistence.
+  * Generic `401 Invalid credentials` responses are returned for both non-existent emails and invalid passwords to prevent user enumeration.
+  * Login returns only `{ token }`, never exposing internal or sensitive user fields.
+* **HTTP Hardening & Abuse Prevention:**
+  * Security headers enforced via **Helmet** with `X-Powered-By` disabled.
+  * **CORS** restricted to a configurable origin in production (`CORS_ORIGIN`).
+  * **Global Rate Limiting** (`express-rate-limit`) to mitigate brute-force and DoS attempts, configured with a `skip` rule for `/api/health`.
+  * Strict **10kb** payload limit for JSON and URL-encoded bodies.
+* **Fail-Fast Environment Validation:**
+  * On startup (`src/config/env.ts`), Zod validates all required environment variables (`DATABASE_URL`, `JWT_SECRET`, `PORT`, `NODE_ENV`, `LOG_LEVEL`, `CORS_ORIGIN`), exiting immediately if any value is missing or invalid.
 
 ---
 
-## Arquitetura e Decisões Técnicas
+## Architecture & Engineering Highlights
 
-O código adota uma **arquitetura em camadas** com baixo acoplamento entre HTTP, regras de negócio e persistência:
+The codebase follows a **layered architecture** separating HTTP handling, business logic, and data persistence:
 
 ```text
 src/
-├── config/          # Validação de env (Zod) e configuração de logger (Pino)
-├── controllers/     # Entrada/saída HTTP (Client, Contact, Auth, Health)
-├── dtos/            # Schemas Zod, sanitização e tipagens de entrada/saída
-├── errors/          # Classe AppError para erros operacionais padronizados
-├── helpers/         # Respostas HTTP (sendSuccess) e cálculo de paginação
-├── interfaces/      # Contratos de repositórios e tipagem de AuthRequest
-├── middlewares/     # JWT auth, validação body/query, rate limit, logger e errorHandler
-├── repositories/    # Camada de acesso a dados via Prisma ORM
-├── routes/          # Definição de rotas públicas e privadas
-├── services/        # Regras de negócio + suítes de testes unitários (*.spec.ts)
-├── app.ts           # Instância e configuração do Express (isolada para testes)
-└── server.ts        # Bootstrap do servidor HTTP e Graceful Shutdown
+├── config/          # Environment validation (Zod) and logger setup (Pino)
+├── controllers/     # HTTP layer (Client, Contact, Auth, Health)
+├── dtos/            # Zod schemas, sanitization, and request/response types
+├── errors/          # Custom AppError class for operational errors
+├── helpers/         # HTTP response helper (sendSuccess) and pagination metadata
+├── interfaces/      # Repository contracts and AuthRequest typing
+├── middlewares/     # JWT auth, body/query validation, rate limiter, logger, errorHandler
+├── repositories/    # Data access layer implemented with Prisma ORM
+├── routes/          # Public and private route definitions
+├── services/        # Business rules + unit test suites (*.spec.ts)
+├── app.ts           # Express application setup (decoupled from server lifecycle)
+└── server.ts        # HTTP server bootstrap and Graceful Shutdown
 ```
 
-### Destaques de Engenharia
+### Key Design Decisions
 
-* **Inversão de Dependência:** `Services` dependem apenas das interfaces (`IClientRepository`, `IContactRepository`, `IUserRepository`), permitindo substituir a persistência e escrever testes unitários 100% isolados com mocks.
-* **Separação `app.ts` / `server.ts`:** mantém a configuração do Express desacoplada do ciclo de vida do processo (`listen` e sinais do SO).
-* **Paginação Genérica:** validação de `page` e `limit` (máx. 100) compatível com Express 5 (`res.locals.query`), execução paralela de busca e contagem via `Promise.all` e metadados padronizados (`total`, `totalPages`, `hasNextPage`, `hasPrevPage`).
-* **Health Check Real (`GET /api/health`):** executa `SELECT 1` no PostgreSQL, retornando `200 OK` (`database: "up"`) ou `503 Service Unavailable` (`database: "down"`).
-* **Graceful Shutdown:** intercepta `SIGTERM` e `SIGINT`, para de aceitar novas conexões, aguarda as requisições em andamento finalizarem e encerra o pool do Prisma (`$disconnect`) com trava de segurança de 10 segundos.
-* **Logs Estruturados e Respostas Padronizadas:** observabilidade via **Pino** (JSON puro em produção), tratamento centralizado de erros (`errorHandler`) e helper `sendSuccess` que omite `data` apenas quando nulo/indefinido (preservando listas vazias `[]`).
-* **Docker Multi-Stage:** imagem de produção otimizada (Node 22), descartando dependências de desenvolvimento e aplicando migrations automaticamente (`prisma migrate deploy`) após o PostgreSQL atingir status `healthy`.
+* **Dependency Inversion:** Services depend strictly on repository interfaces (`IClientRepository`, `IContactRepository`, `IUserRepository`), enabling easy persistence swaps and fully isolated unit tests using mocks.
+* **Decoupled `app.ts` and `server.ts`:** Keeps Express configuration separate from process lifecycle management (`listen` and OS signals).
+* **Reusable Pagination:** Query parameter validation (`page` and `limit`, max 100) adapted for Express 5 (`res.locals.query`), parallel item fetching and row counting via `Promise.all`, and standardized metadata (`total`, `totalPages`, `hasNextPage`, `hasPrevPage`).
+* **Database-Backed Health Check (`GET /api/health`):** Runs `SELECT 1` against PostgreSQL, returning `200 OK` (`database: "up"`) or `503 Service Unavailable` (`database: "down"`).
+* **Graceful Shutdown:** Intercepts `SIGTERM` and `SIGINT`, stops accepting new connections, waits for in-flight requests to finish, and cleanly closes the Prisma connection pool (`$disconnect`) with a 10-second forced-exit safeguard.
+* **Structured Logging & Consistent Responses:** Production-ready JSON logging with **Pino**, centralized error handling (`errorHandler`), and a `sendSuccess` helper that omits `data` only when `null`/`undefined` (preserving empty arrays `[]`).
+* **Multi-Stage Docker Build:** Optimized Node 22 production image that strips dev dependencies and automatically runs `prisma migrate deploy` once PostgreSQL passes its `healthcheck`.
 
 ---
 
-## Stack Tecnológica
+## Tech Stack
 
-| Camada | Tecnologias |
+| Layer | Technologies |
 | :--- | :--- |
-| **Runtime & Linguagem** | Node.js 22, TypeScript |
-| **Framework HTTP** | Express 5 |
-| **Banco de Dados & ORM** | PostgreSQL 15, Prisma ORM |
-| **Validação & Segurança** | Zod, Bcrypt, JSON Web Token (JWT), Helmet, CORS, Express Rate Limit |
-| **Observabilidade** | Pino, Pino HTTP |
-| **Testes** | Vitest, `@vitest/coverage-v8` |
-| **Infraestrutura** | Docker (Multi-stage build), Docker Compose |
+| **Runtime & Language** | Node.js 22, TypeScript |
+| **HTTP Framework** | Express 5 |
+| **Database & ORM** | PostgreSQL 15, Prisma ORM |
+| **Validation & Security** | Zod, Bcrypt, JSON Web Token (JWT), Helmet, CORS, Express Rate Limit |
+| **Observability** | Pino, Pino HTTP |
+| **Testing** | Vitest, `@vitest/coverage-v8` |
+| **Infrastructure** | Docker (Multi-stage build), Docker Compose |
 
 ---
 
-## Rotas da API
+## API Endpoints
 
-Prefixo base: `/api`
+Base prefix: `/api`
 
-### Rotas Públicas
+### Public Routes
 
-| Método | Rota | Descrição |
+| Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Verifica disponibilidade da API, uptime e conexão com o PostgreSQL (`200` ou `503`) |
-| `POST` | `/api/auth/register` | Cadastra um novo usuário com senha criptografada |
-| `POST` | `/api/auth/login` | Autentica credenciais e retorna `{ token }` (JWT válido por 7 dias) |
+| `GET` | `/api/health` | Returns API uptime, timestamp, and PostgreSQL connectivity status (`200` or `503`) |
+| `POST` | `/api/auth/register` | Registers a new user with a hashed password |
+| `POST` | `/api/auth/login` | Authenticates credentials and returns `{ token }` (JWT valid for 7 days) |
 
-### Rotas Privadas
+### Private Routes
 
-> Exigem o cabeçalho `Authorization: Bearer <token>`.
+> Require the `Authorization: Bearer <token>` header.
 
-| Método | Rota | Descrição |
+| Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/clients?page=1&limit=10` | Lista clientes com paginação e metadados |
-| `GET` | `/api/clients/:id` | Busca um cliente por ID |
-| `POST` | `/api/clients` | Cria um novo cliente |
-| `PUT` | `/api/clients/:id` | Atualiza dados de um cliente |
-| `DELETE` | `/api/clients/:id` | Remove um cliente |
-| `GET` | `/api/contacts` | Lista contatos com dados do cliente vinculado |
-| `GET` | `/api/contacts/:id` | Busca um contato por ID |
-| `POST` | `/api/contacts` | Cria um novo contato (valida e-mail único e existência do `clientId`) |
-| `PUT` | `/api/contacts/:id` | Atualiza um contato |
-| `DELETE` | `/api/contacts/:id` | Remove um contato |
+| `GET` | `/api/clients?page=1&limit=10` | Lists clients with pagination and metadata |
+| `GET` | `/api/clients/:id` | Retrieves a client by ID |
+| `POST` | `/api/clients` | Creates a new client |
+| `PUT` | `/api/clients/:id` | Updates an existing client |
+| `DELETE` | `/api/clients/:id` | Deletes a client |
+| `GET` | `/api/contacts` | Lists contacts along with their linked client |
+| `GET` | `/api/contacts/:id` | Retrieves a contact by ID |
+| `POST` | `/api/contacts` | Creates a new contact (enforces unique email and validates `clientId`) |
+| `PUT` | `/api/contacts/:id` | Updates an existing contact |
+| `DELETE` | `/api/contacts/:id` | Deletes a contact |
 
 <details>
-<summary>Exemplo de resposta paginada (<code>GET /api/clients?page=1&limit=10</code>)</summary>
+<summary>Sample paginated response (<code>GET /api/clients?page=1&limit=10</code>)</summary>
 
 ```json
 {
@@ -120,11 +122,11 @@ Prefixo base: `/api`
   "data": {
     "items": [
       {
-        "id": "uuid-do-cliente",
+        "id": "client-uuid",
         "name": "Acme Corp",
         "contacts": [
           {
-            "id": "uuid-do-contato",
+            "id": "contact-uuid",
             "name": "John Doe",
             "email": "john@acme.com"
           }
@@ -145,7 +147,7 @@ Prefixo base: `/api`
 </details>
 
 <details>
-<summary>Exemplo de resposta do Health Check (<code>GET /api/health</code>)</summary>
+<summary>Sample health check response (<code>GET /api/health</code>)</summary>
 
 ```json
 {
@@ -161,84 +163,86 @@ Prefixo base: `/api`
 
 ---
 
-## Como Executar
+## Getting Started
 
-### Opção 1: Docker Compose (Recomendado — ambiente completo)
+### Option 1: Docker Compose (Recommended — Full Stack)
 
-Sobe o PostgreSQL com `healthcheck`, aplica as migrations do Prisma e inicia a API em modo de produção na porta `3000`:
+Starts PostgreSQL with a health check, runs pending Prisma migrations, and boots the API in production mode on port `3000`:
 
 ```bash
-# 1. Clone o repositório
+# 1. Clone the repository
 git clone [https://github.com/Patito003/typescript-layered-backend.git](https://github.com/Patito003/typescript-layered-backend.git)
-cd seu-repositorio
+cd typescript-layered-backend
 
-# 2. Suba os containers
+# 2. Build and start the containers
 docker compose up --build
 ```
 
-A API estará disponível em `http://localhost:3000/api`.
+The API will be available at `http://localhost:3000/api`.
 
-### Opção 2: Desenvolvimento Local (Hot Reload)
+### Option 2: Local Development (Hot Reload)
 
 ```bash
-# 1. Instale as dependências
+# 1. Clone the repository and install dependencies
+git clone [https://github.com/Patito003/typescript-layered-backend.git](https://github.com/Patito003/typescript-layered-backend.git)
+cd typescript-layered-backend
 npm install
 
-# 2. Configure as variáveis de ambiente
+# 2. Configure environment variables
 cp .env.example .env
 
-# 3. Suba apenas o banco de dados no Docker
+# 3. Start only the PostgreSQL container
 docker compose up -d postgres_db
 
-# 4. Gere o Prisma Client e aplique as migrations
+# 4. Generate Prisma Client and apply migrations
 npx prisma generate
 npx prisma migrate dev
 
-# 5. Inicie o servidor em modo desenvolvimento
+# 5. Start the development server
 npm run dev
 ```
 
 ---
 
-## Variáveis de Ambiente
+## Environment Variables
 
-Crie um arquivo `.env` na raiz do projeto com as chaves abaixo:
+Create a `.env` file in the project root with the following variables:
 
-| Variável | Obrigatória | Padrão | Descrição |
+| Variable | Required | Default | Description |
 | :--- | :---: | :--- | :--- |
-| `DATABASE_URL` | Sim | — | String de conexão do PostgreSQL |
-| `JWT_SECRET` | Sim | — | Chave secreta usada na assinatura dos tokens JWT |
-| `NODE_ENV` | Não | `development` | Ambiente de execução (`development`, `production`, `test`) |
-| `PORT` | Não | `3000` | Porta HTTP do servidor |
-| `LOG_LEVEL` | Não | `info` | Nível mínimo de logs do Pino (`fatal`, `error`, `warn`, `info`, `debug`, `trace`) |
-| `CORS_ORIGIN` | Não | `*` | Origem permitida pelo CORS em produção |
+| `DATABASE_URL` | Yes | — | PostgreSQL connection string |
+| `JWT_SECRET` | Yes | — | Secret key used to sign and verify JWT tokens |
+| `NODE_ENV` | No | `development` | Execution environment (`development`, `production`, `test`) |
+| `PORT` | No | `3000` | HTTP server port |
+| `LOG_LEVEL` | No | `info` | Minimum Pino log level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`) |
+| `CORS_ORIGIN` | No | `*` | Allowed CORS origin in production |
 
 ---
 
-## Testes Automatizados
+## Automated Tests
 
-Os testes unitários validam todas as regras de negócio de `ClientService`, `ContactService` e `AuthService` (fluxos de sucesso, conflitos de e-mail `409`, registros inexistentes `404`, credenciais inválidas `401`, paginação e hashing/JWT isolados via mocks).
+Unit test suites cover the business logic in `ClientService`, `ContactService`, and `AuthService`, including happy paths, email conflicts (`409`), missing records (`404`), invalid credentials (`401`), pagination metadata, and mocked password hashing / JWT signing.
 
 ```bash
-# Executar toda a suíte uma vez
+# Run all unit tests once
 npm test
 
-# Modo watch durante o desenvolvimento
+# Run tests in watch mode
 npm run test:watch
 
-# Gerar relatório de cobertura (v8)
+# Generate code coverage report (v8)
 npm run test:coverage
 ```
 
 ---
 
-## Scripts Disponíveis
+## Available Scripts
 
-| Comando | Descrição |
+| Command | Description |
 | :--- | :--- |
-| `npm run dev` | Inicia a API localmente com hot reload (`tsx watch`) |
-| `npm run build` | Compila o TypeScript para `dist/` (excluindo arquivos `.spec.ts`) |
-| `npm start` | Executa o build de produção (`node dist/server.js`) |
-| `npm run typecheck` | Executa checagem estática de tipos sem emitir arquivos |
-| `npm test` | Executa os testes unitários com Vitest |
-| `npm run test:coverage` | Executa os testes com relatório de cobertura |
+| `npm run dev` | Starts the API locally with hot reload (`tsx watch`) |
+| `npm run build` | Compiles TypeScript to `dist/` (excluding `*.spec.ts` files) |
+| `npm start` | Runs the compiled production build (`node dist/server.js`) |
+| `npm run typecheck` | Runs static type checking without emitting files |
+| `npm test` | Executes unit tests with Vitest |
+| `npm run test:coverage` | Executes unit tests with v8 coverage report |
